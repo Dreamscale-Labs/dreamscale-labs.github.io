@@ -88,6 +88,7 @@ test("every public page declares the complete favicon metadata set", () => {
     [articlePath, articleHtml],
     ["praxis/index.html", readFileSync("praxis/index.html", "utf8")],
     ["isaac/index.html", readFileSync("isaac/index.html", "utf8")],
+    ["bagel/index.html", readFileSync("bagel/index.html", "utf8")],
   ]);
   const requiredTags = [
     '<link rel="icon" href="/favicon.ico" sizes="any">',
@@ -154,6 +155,7 @@ test("every public page loads PostHog through the proxy with the app's shared co
     "privacy/index.html",
     "praxis/index.html",
     "isaac/index.html",
+    "bagel/index.html",
   ];
   for (const path of pages) {
     assert.match(
@@ -229,6 +231,41 @@ test("/isaac has its own link preview, its price, sign-up links and local assets
   for (const [, ref] of isaac.matchAll(/(?:src|href|poster)="(\/[^"?#]*)(?:[?#][^"]*)?"/g)) {
     const target = ref.endsWith("/") ? `${ref.slice(1)}index.html` : ref.slice(1);
     assert.ok(existsSync(target), `isaac/index.html: missing ${ref}`);
+  }
+});
+
+test("/bagel has its own link preview, its prices, sign-up links and local assets that exist", () => {
+  const bagel = readFileSync("bagel/index.html", "utf8");
+  for (const tag of [
+    '<meta property="og:image" content="https://www.dreamscalelabs.com/assets/social/bagel-og.png">',
+    '<meta property="og:image:width" content="1200">',
+    '<meta property="og:image:height" content="630">',
+    '<meta property="og:url" content="https://dreamscalelabs.com/bagel/">',
+    '<link rel="canonical" href="https://dreamscalelabs.com/bagel/">',
+    '<meta name="twitter:card" content="summary_large_image">',
+    '<meta name="twitter:site" content="@dreamscalelabs">',
+  ]) {
+    assert.ok(bagel.includes(tag), `bagel/index.html must contain ${tag}`);
+  }
+  assert.match(bagel, /<meta property="og:image:alt" content="[^"]+">/);
+  assert.deepEqual(readPngMetadata("assets/social/bagel-og.png"), { width: 1200, height: 630, colorType: 2 });
+  assert.match(bagel, /<strong>\$5<\/strong><span>per robot-hour<\/span>/);
+  assert.match(bagel, /<strong>\$6\.84<\/strong><span>per GPU-hour<\/span>/);
+  // The data-sharing rate is undecided: it lives only inside its marked block, so dropping the block drops it.
+  const outsideShareTier = bagel.replace(/<!-- DATA-SHARING TIER: pending launch decision -->[\s\S]*?<!-- \/DATA-SHARING TIER: pending launch decision -->/g, "");
+  assert.doesNotMatch(outsideShareTier, /\$3\.50|share your BR1 inference data/i);
+  // Its sign-up buttons open BR1 fine-tuning, tagged for the launch campaign.
+  assert.equal((bagel.match(/href="https:\/\/app\.dreamscalelabs\.com\/signin\?callbackURL=\/dashboard\/training\/new%3Fbase%3Dbagel-robotics-1-base&amp;utm_source=dreamscalelabs&amp;utm_medium=bagel-page&amp;utm_campaign=bagel-robotics-1-launch"/g) || []).length, 2);
+  // The launch copy rules: no speed claims, no deal terms, nothing confidential.
+  assert.doesNotMatch(bagel, /\b(fast|faster|fastest|real[- ]time|unlimited|free forever|latency|ms)\b|\d\s*(?:%|percent)|revenue share|rev share/i);
+  // The agreement covers Bagel Labs' name and logo only: no Bagel footage or photos.
+  assert.doesNotMatch(bagel, /<video|\.(?:mp4|webm|jpe?g|webp|gif)\b/i);
+  for (const [, ref] of bagel.matchAll(/(?:src|href|poster)="(\/[^"?#]*)(?:[?#][^"]*)?"/g)) {
+    const target = ref.endsWith("/") ? `${ref.slice(1)}index.html` : ref.slice(1);
+    assert.ok(existsSync(target), `bagel/index.html: missing ${ref}`);
+  }
+  for (const svg of readdirSync("assets/bagel").filter((name) => name.endsWith(".svg"))) {
+    assert.doesNotMatch(readFileSync(join("assets/bagel", svg), "utf8"), /<script|\son[a-z]+=|javascript:|href=/i, `assets/bagel/${svg} must be a plain SVG`);
   }
 });
 
