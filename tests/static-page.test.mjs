@@ -295,8 +295,8 @@ test("/praxis has its own link preview, its price, sign-up links and local asset
     const target = ref.endsWith("/") ? `${ref.slice(1)}index.html` : ref.slice(1);
     assert.ok(existsSync(target), `praxis/index.html: missing ${ref}`);
   }
-  // The homepage's announce bar announces Bagel-Robotics-1 and links its page (no promo price), and no free-week offer remains.
-  assert.match(html, /<a class="announce-link announce-headline" href="\/bagel\/">Bagel-Robotics-1 from Bagel Labs is coming to Dreamscale: request early access /);
+  // The homepage's announce bar announces Isaac 0.5 and links its page (no promo price), and no free-week offer remains.
+  assert.match(html, /<a class="announce-link announce-headline" href="\/isaac\/">Perceptron Isaac 0\.5 is now live for YAM, SO-101 and LIBERO /);
   assert.doesNotMatch(html, /Free through/);
 });
 
