@@ -234,7 +234,7 @@ test("/isaac has its own link preview, its price, sign-up links and local assets
   }
 });
 
-test("/bagel has its own link preview, its prices, sign-up links and local assets that exist", () => {
+test("/bagel has its own link preview, its prices, early-access links and local assets that exist", () => {
   const bagel = readFileSync("bagel/index.html", "utf8");
   for (const tag of [
     '<meta property="og:image" content="https://www.dreamscalelabs.com/assets/social/bagel-og.png">',
@@ -251,11 +251,11 @@ test("/bagel has its own link preview, its prices, sign-up links and local asset
   assert.deepEqual(readPngMetadata("assets/social/bagel-og.png"), { width: 1200, height: 630, colorType: 2 });
   assert.match(bagel, /<strong>\$5<\/strong><span>per robot-hour<\/span>/);
   assert.match(bagel, /<strong>\$6\.84<\/strong><span>per GPU-hour<\/span>/);
-  // The data-sharing rate is undecided: it lives only inside its marked block, so dropping the block drops it.
-  const outsideShareTier = bagel.replace(/<!-- DATA-SHARING TIER: pending launch decision -->[\s\S]*?<!-- \/DATA-SHARING TIER: pending launch decision -->/g, "");
-  assert.doesNotMatch(outsideShareTier, /\$3\.50|share your BR1 inference data/i);
-  // Its sign-up buttons open BR1 fine-tuning, tagged for the launch campaign.
-  assert.equal((bagel.match(/href="https:\/\/app\.dreamscalelabs\.com\/signin\?callbackURL=\/dashboard\/training\/new%3Fbase%3Dbagel-robotics-1-base&amp;utm_source=dreamscalelabs&amp;utm_medium=bagel-page&amp;utm_campaign=bagel-robotics-1-launch"/g) || []).length, 2);
+  // Data sharing isn't built yet: no data-sharing price until it is.
+  assert.doesNotMatch(bagel, /\$3\.50|share your BR1 inference data/i);
+  // BR1 isn't open to every organization yet: both buttons ask for early access by email.
+  assert.equal((bagel.match(/href="mailto:founders@dreamscalelabs\.com\?subject=Early%20access%20to%20Bagel-Robotics-1">Request early access /g) || []).length, 2);
+  assert.doesNotMatch(bagel, /callbackURL=\/dashboard\/training/);
   // The launch copy rules: no speed claims, no deal terms, nothing confidential.
   assert.doesNotMatch(bagel, /\b(fast|faster|fastest|real[- ]time|unlimited|free forever|latency|ms)\b|\d\s*(?:%|percent)|revenue share|rev share/i);
   // The agreement covers Bagel Labs' name and logo only: no Bagel footage or photos.
@@ -296,7 +296,7 @@ test("/praxis has its own link preview, its price, sign-up links and local asset
     assert.ok(existsSync(target), `praxis/index.html: missing ${ref}`);
   }
   // The homepage's announce bar announces Bagel-Robotics-1 and links its page (no promo price), and no free-week offer remains.
-  assert.match(html, /<a class="announce-link announce-headline" href="\/bagel\/">Bagel-Robotics-1 from Bagel Labs is now live for fine-tuning /);
+  assert.match(html, /<a class="announce-link announce-headline" href="\/bagel\/">Bagel-Robotics-1 from Bagel Labs is coming to Dreamscale: request early access /);
   assert.doesNotMatch(html, /Free through/);
 });
 
