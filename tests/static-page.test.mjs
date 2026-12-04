@@ -234,7 +234,7 @@ test("/isaac has its own link preview, its price, sign-up links and local assets
   }
 });
 
-test("/bagel has its own link preview, its prices, early-access links and local assets that exist", () => {
+test("/bagel has its own link preview, its prices, fine-tune links and local assets that exist", () => {
   const bagel = readFileSync("bagel/index.html", "utf8");
   for (const tag of [
     '<meta property="og:image" content="https://www.dreamscalelabs.com/assets/social/bagel-og.png">',
@@ -253,9 +253,9 @@ test("/bagel has its own link preview, its prices, early-access links and local 
   assert.match(bagel, /<strong>\$6\.84<\/strong><span>per GPU-hour<\/span>/);
   // Data sharing isn't built yet: no data-sharing price until it is.
   assert.doesNotMatch(bagel, /\$3\.50|share your BR1 inference data/i);
-  // BR1 isn't open to every organization yet: both buttons ask for early access by email.
-  assert.equal((bagel.match(/href="mailto:founders@dreamscalelabs\.com\?subject=Early%20access%20to%20Bagel-Robotics-1">Request early access /g) || []).length, 2);
-  assert.doesNotMatch(bagel, /callbackURL=\/dashboard\/training/);
+  // BR1 is open to every organization: both buttons sign in to the fine-tune page, and no early-access ask remains.
+  assert.equal((bagel.match(/href="https:\/\/app\.dreamscalelabs\.com\/signin\?callbackURL=\/dashboard\/training&amp;[^"]*">Fine-tune BR1 /g) || []).length, 2);
+  assert.doesNotMatch(bagel, /early access|mailto:/i);
   // The launch copy rules: no speed claims, no deal terms, nothing confidential.
   assert.doesNotMatch(bagel, /\b(fast|faster|fastest|real[- ]time|unlimited|free forever|latency|ms)\b|\d\s*(?:%|percent)|revenue share|rev share/i);
   // The agreement covers Bagel Labs' name and logo only: no Bagel footage or photos.
@@ -295,8 +295,8 @@ test("/praxis has its own link preview, its price, sign-up links and local asset
     const target = ref.endsWith("/") ? `${ref.slice(1)}index.html` : ref.slice(1);
     assert.ok(existsSync(target), `praxis/index.html: missing ${ref}`);
   }
-  // The homepage's announce bar announces Isaac 0.5 and links its page (no promo price), and no free-week offer remains.
-  assert.match(html, /<a class="announce-link announce-headline" href="\/isaac\/">Perceptron Isaac 0\.5 is now live for YAM, SO-101 and LIBERO /);
+  // The homepage's announce bar announces Bagel-Robotics-1 and links its page (no promo price), and no free-week offer remains.
+  assert.match(html, /<a class="announce-link announce-headline" href="\/bagel\/">Bagel-Robotics-1 from Bagel Labs is now on Dreamscale: fine-tune and deploy it /);
   assert.doesNotMatch(html, /Free through/);
 });
 
